@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geolocation Maptiler</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .search-box {
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 5px;
+            font-size: 16px;
+            width: 200px;
+        }
+        button {
+            padding: 6px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .result p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    
+    <h3> Nama : M. Zidane Al Hakim S.</h3>
+    <h3> NIM : 20240140084</h3>
+    <hr>
+
+    <div class="search-box">
+        <input type="text" id="inputKota" placeholder="Ketik nama tempat...">
+        <button onclick="cariLokasi()">CARI</button>
+    </div>
+
+    <div class="result">
+        <p>Hasil :</p>
+        <p>Place_name_id : <span id="place_id">-</span></p>
+        <p>kota : <span id="kota_text">-</span></p>
+        <p>tipe : <span id="tipe_place">-</span></p>
+        <p>koordinat : <span id="koordinat">-</span></p>
+    </div>
+    
+    <script>
+        function cariLokasi() {
+            // Mengambil nilai dari kotak input
+            const kota = document.getElementById("inputKota").value.trim();
+            
+            if (kota === "") {
+                alert("Silakan masukkan nama kota terlebih dahulu!");
+                return;
+            }
+
+            // Memasukkan nama kota ke dalam URL API Maptiler
+            const urlapi = `https://api.maptiler.com/geocoding/${kota}.json?key=ogX8kLYVuFjl46p5EgkX`;
+
+            $.ajax({
+                url : urlapi,
+                method : "GET",
+                success : function(data){
+                    console.log(data); // Cek struktur data utuh di tab Console (F12)
+                    
+                    // Pastikan data ditemukan
+                    if(data.features && data.features.length > 0) {
+                        const feature = data.features[0];
+                        
+                        // Menarik data persis seperti yang diminta di papan tulis
+                        const placeId = feature.id || "-";
+                        const matchingText = feature.text || feature.matching_text || "-";
+                        
+                        // Array tipe (misal: ["place", "city"]) digabung jadi string
+                        const placeType = feature.place_type ? feature.place_type.join(", ") : "-"; 
+                        
+                        // Array koordinat [longitude, latitude] digabung jadi string
+                        const coords = feature.geometry.coordinates ? feature.geometry.coordinates.join(", ") : "-";
+
+                        // Menampilkan data ke elemen HTML
+                        document.getElementById("place_id").innerText = placeId;
+                        document.getElementById("kota_text").innerText = matchingText;
+                        document.getElementById("tipe_place").innerText = placeType;
+                        document.getElementById("koordinat").innerText = coords;
+                    } else {
+                        alert("Lokasi tidak ditemukan!");
+                    }
+                },
+                error : function(error){
+                    console.log("Error:", error);
+                    alert("Terjadi kesalahan saat mengambil data dari API.");
+                }
+            });
+        }
+    </script>
+</body>
+</html>
